@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Control de inicio de operaciones</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--y:#FFD100;--k:#111;--ink:#161616;--sub:#5b5b57;--line:#dedcd4;--bg:#f6f5f1;--card:#fff;--ok:#12805c;--tar:#c2530a;--no:#c8102e;--ges:#2457c5;--pen:#a9a79f}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Barlow,Arial,sans-serif}
+h1,h2,h3,.big{font-family:'Barlow Condensed','Arial Narrow',sans-serif;font-weight:700;line-height:1.05;margin:0}
+h2{font-size:26px}h3{font-size:20px}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:1px solid var(--k);background:#fff;border-radius:6px;min-height:42px;padding:0 14px;font-weight:600}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.p{background:var(--y)}button.k{background:var(--k);color:#fff}button.r{border-color:var(--no);color:var(--no)}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #7a6400;outline-offset:1px}
+input,select,textarea{border:1px solid #a8a69d;border-radius:6px;background:#fff;min-height:42px;padding:6px 10px;width:100%}
+label{display:block;font-weight:600;font-size:15px}label>*{margin-top:4px;font-weight:400}
+.w{max-width:1280px;margin:auto;padding:0 20px}
+[hidden]{display:none!important}
+header{background:var(--k);color:#fff;position:sticky;top:0;z-index:5}
+header .w{display:flex;align-items:center;gap:8px 22px;flex-wrap:wrap;min-height:64px;padding-block:8px}
+.brand{font-size:24px;color:var(--y)}.clock{font-size:30px;font-variant-numeric:tabular-nums}
+nav{display:flex;gap:4px;flex:1}nav button{background:none;border:0;color:#fff;border-radius:0;border-bottom:4px solid transparent;padding:0 12px}
+nav button[aria-current=true]{border-color:var(--y);color:var(--y)}
+.who{font-size:14px;color:#d6d4cc}
+
+.bar{display:flex;gap:12px;align-items:end;flex-wrap:wrap;margin-bottom:16px}.bar>h2{flex:1 1 260px;align-self:center}.bar label{flex:0 1 190px}
+.alerta{background:var(--no);color:#fff;padding:16px 20px;border-radius:8px;margin-bottom:18px}.alerta p{margin:4px 0 0}
+.aviso{background:#fff3b8;padding:12px 16px;border-radius:8px;margin-bottom:16px}
+.kpi{display:grid;grid-template-columns:2fr repeat(5,1fr);background:var(--card);border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:18px}
+.kpi div{padding:14px 16px;border-left:1px solid var(--line)}.kpi div:first-child{background:var(--y);border:0}
+.kpi b{display:block;font:700 40px/1 'Barlow Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}.kpi div:first-child b{font-size:58px}.kpi span{font-size:15px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:18px;margin-bottom:18px}
+.panel>h3{margin-bottom:10px}
+.scroll{overflow-x:auto}
+.linea{display:grid;min-width:760px}
+.linea>*{border-top:1px solid var(--line);padding:6px 4px;min-height:40px}
+.linea .h{border:0;font-weight:600;font-size:14px;color:var(--sub);min-height:0}
+.linea .c{font-weight:600;padding-right:10px;font-size:15px}.linea .c small{display:block;font-weight:400;color:var(--sub);font-size:13px}
+.linea .ya{background:#fff3b8}
+.linea .s{display:flex;flex-wrap:wrap;gap:4px;align-content:center}
+.sq{width:22px;height:22px;min-height:0;padding:0;border:0;border-radius:4px;color:#fff;font-size:13px;line-height:22px;text-align:center}
+.e-ok{background:var(--ok)}.e-tar{background:var(--tar)}.e-no{background:var(--no)}.e-ges{background:var(--ges)}.e-pen{background:#fff;box-shadow:inset 0 0 0 2px var(--pen);color:var(--sub)}.e-due{background:var(--y);color:#111}.e-ven{background:var(--k);color:var(--y)}
+.ley{display:flex;gap:6px 16px;flex-wrap:wrap;font-size:14px;margin-top:12px;color:var(--sub)}.ley span{display:flex;gap:6px;align-items:center}
+.tag{display:inline-block;border-radius:4px;padding:2px 8px;font-size:14px;font-weight:600;color:#fff;white-space:nowrap}.tag.e-pen{color:var(--sub)}.tag.e-due{color:#111}.tag.e-ven{color:var(--y)}
+.fila{display:grid;grid-template-columns:78px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.fila:first-of-type{border:0}
+.fila .hh{font:700 30px/1 'Barlow Condensed','Arial Narrow',sans-serif;font-variant-numeric:tabular-nums}
+.fila .hh small{display:block;font:500 13px Barlow,Arial;color:var(--sub);margin-top:4px}
+.fila b{font-weight:600}.fila p{margin:0;color:var(--sub);font-size:15px}
+.acc{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.grupo.ven{border:2px solid var(--no)}
+a{color:inherit}
+dialog .fila{grid-template-columns:78px minmax(0,1fr);padding:0;border:0}dialog .acc{grid-column:1/-1;margin-top:8px}
+table{border-collapse:collapse;width:100%;font-size:15px}th{text-align:left;font-size:14px;color:var(--sub);font-weight:600}th,td{padding:8px 10px 8px 0;border-top:1px solid var(--line);vertical-align:middle}thead th{border:0}.n{text-align:right;font-variant-numeric:tabular-nums}
+.prog td input,.prog td select{min-height:38px}.prog .num{width:84px}.prog .hor{width:150px}.prog .not{min-width:150px}
+.dos{display:grid;grid-template-columns:1fr 1fr;gap:18px}.dos .panel{margin:0}.dos{margin-bottom:18px}
+.pb{display:flex;height:26px;border-radius:4px;overflow:hidden;background:#eee}.pb i{display:block}
+.dia{display:grid;grid-template-columns:90px minmax(0,1fr) 60px;gap:12px;align-items:center;padding:4px 0;font-size:15px}
+dialog{border:0;border-radius:10px;padding:0;width:min(520px,calc(100vw - 24px));color:var(--ink)}dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog form{padding:20px;display:grid;gap:14px}dialog .pie{display:flex;gap:10px;justify-content:flex-end}
+.err{color:var(--no);font-weight:600;min-height:1.4em;margin:0}
+.login{max-width:400px;margin:8vh auto;background:#fff;border-radius:10px;border-top:10px solid var(--y);padding:28px;display:grid;gap:16px}.login h1{font-size:38px}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--k);color:#fff;padding:12px 18px;border-radius:8px;z-index:20;max-width:92vw}#toast.mal{background:var(--no)}
+main.w{padding-top:22px;padding-bottom:60px}.vacio{color:var(--sub);margin:6px 0}
+.k4{grid-template-columns:2fr 1fr 1fr 1fr}.k5{grid-template-columns:2fr repeat(4,1fr)}
+@media(max-width:800px){.kpi{grid-template-columns:repeat(3,1fr)}.kpi.k5{grid-template-columns:1fr 1fr}.kpi div{padding:12px 10px}.kpi div:first-child{grid-column:1/-1}.dos{grid-template-columns:1fr}.fila{grid-template-columns:80px minmax(0,1fr)}.acc{grid-column:1/-1;justify-content:stretch}.acc button{flex:1}nav{order:5;flex:1 0 100%;overflow-x:auto}.clock{margin-left:auto}.w{padding:0 14px}
+.prog thead{display:none}.prog tr{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 0;border-top:1px solid var(--line)}.prog td{border:0;padding:0}.prog td::before{content:attr(data-l);display:block;font-size:13px;color:var(--sub)}.prog th,.prog td:first-child,.prog td.anc{grid-column:1/-1}.prog .num,.prog .hor{width:100%}}
+</style>
+</head>
+<body>
+<div id="app"><p class="w vacio" style="padding-top:40px">Cargando…</p></div>
+<dialog id="dlg"></dialog>
+<div id="toast" role="status" hidden></div>
+<script>
+/* Enlace de la aplicación web de Apps Script (termina en /exec) */
+const URL_API='https://script.google.com/macros/s/AKfycbwDZTSw8-0cOn41cSXx_jaXeAAzLBHICtQyO9ZiQJG08wmWUhbZLJRpWntPrvRCvQBX/exec';
+{
+const $=(s,r=document)=>r.querySelector(s),app=$('#app'),dlg=$('#dlg');
+const E=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hm=m=>{m=((m%1440)+1440)%1440;return String(m/60|0).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
+const sumar=(f,n)=>{const x=f.split('-');return new Date(Date.UTC(+x[0],x[1]-1,+x[2])+n*864e5).toISOString().slice(0,10)};
+const lindo=(f,corto)=>new Intl.DateTimeFormat('es-CO',corto?{weekday:'short',day:'numeric',timeZone:'UTC'}:{weekday:'long',day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(f+'T12:00:00Z'));
+const MOT_TARDE=['Transporte o tráfico','Falla del vehículo','Se quedó dormido','Calamidad doméstica','Salud','Error en la programación','Otro'];
+const MOT_NO=['No contesta','Salud o incapacidad','Calamidad doméstica','Falla del vehículo','Renuncia o abandono','Error en la programación','Otro'];
+const EST={'A TIEMPO':['ok','A tiempo','✓'],'TARDE':['tar','Tarde','T'],'NO LLEGO':['no','No llegó','✕'],'EN GESTION':['ges','En gestión','…'],'SIN CONFIRMAR':['ven','Nunca se confirmó','!'],pen:['pen','Programado',''],due:['due','Por confirmar','?'],ven:['ven','Vencido','!']};
+const S={token:'',yo:null,vista:'',d:null,prog:null,cat:null,fProg:'',fDia:'',todos:false,desfase:0,dias:7,hist:null,q:'',antes:0,cola:[],loc:{},red:false,ocupado:null};
+try{S.token=sessionStorage.getItem('ci_t')||'';S.yo=JSON.parse(sessionStorage.getItem('ci_u')||'null')}catch(e){}
+
+const enGoogle=()=>typeof google!=='undefined'&&google.script&&google.script.run;
+async function llamar(accion,p){
+  if(enGoogle())return new Promise((ok,mal)=>google.script.run.withSuccessHandler(ok).withFailureHandler(e=>mal(new Error('Sin conexión con el servidor. '+(e.message||'')))).api(accion,S.token,p));
+  let t;try{t=await (await fetch(URL_API,{method:'POST',body:JSON.stringify({accion,token:S.token,p})})).text()}catch(e){throw Object.assign(new Error('No pude conectar con Google. Revisa tu internet y que la aplicación web esté implementada con acceso para cualquier persona.'),{red:1})}
+  if(t.trim()[0]!=='{')throw new Error('Google respondió, pero sin datos. Actualiza Codigo.gs y publica una nueva versión de la implementación.');
+  return t;
+}
+async function pedir(accion,p){
+  const r=JSON.parse(await llamar(accion,p||{}));if(r.ok)return r;if(r.sesion)salir();throw new Error(r.error);
+}
+let tt;function toast(m,mal){const t=$('#toast');t.textContent=m;t.className=mal?'mal':'';t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,mal?7000:3000)}
+const ahora=()=>S.d?S.d.min+Math.floor((Date.now()-S.desfase)/60000):0;
+const minDe=f=>ahora()+(f<S.d.hoy?1440:f>S.d.hoy?-1440:0);
+
+/* ---------- Ingreso ---------- */
+function entrar(r){S.token=r.token;S.yo=r.usuario;try{sessionStorage.setItem('ci_t',S.token);sessionStorage.setItem('ci_u',JSON.stringify(S.yo))}catch(e){}S.vista=S.yo.lider?'tablero':'arranque';cargar()}
+function salir(){S.token='';S.yo=null;S.d=S.prog=S.cat=S.hist=null;S.cola=[];S.loc={};try{sessionStorage.clear()}catch(e){}if(dlg.open)dlg.close();inicio()}
+async function inicio(){
+  try{const r=await pedir('inicio');if(r.token)return entrar(r);
+  app.innerHTML=`<form class="login" id="fl"><h1>Control de inicio de operaciones</h1><label>¿Quién eres?<select id="nom"><option value="">Elige tu nombre</option>${r.usuarios.map(n=>`<option>${E(n)}</option>`).join('')}</select></label><label>PIN<input id="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"></label><p class="err" id="el" role="alert"></p><button class="p">Ingresar</button></form>`;
+  $('#fl').onsubmit=async e=>{e.preventDefault();const b=$('#fl button');if(!$('#nom').value||!$('#pin').value)return $('#el').textContent='Elige tu nombre y escribe tu PIN.';b.disabled=true;try{entrar(await pedir('login',{nombre:$('#nom').value,pin:$('#pin').value}))}catch(x){$('#el').textContent=x.message;b.disabled=false}};
+  }catch(x){app.innerHTML=`<div class="login"><h1>No pude abrir la plataforma</h1><p>${E(x.message)}</p></div>`}
+}
+
+/* ---------- Datos ---------- */
+async function cargar(callado,fresco){
+  if(!S.yo)return;
+  const t0=Date.now();
+  try{const r=await pedir('datos',{fecha:S.fDia&&S.vista!=='programar'?S.fDia:'',fresco:!!fresco});if(!S.yo)return;S.d=r;
+    for(const k in S.loc){const l=S.loc[k];if(l.fin&&l.fin<t0)delete S.loc[k];else{const x=r.filas.find(f=>f.clave===k);if(x)x.reg=l.reg}}S.desfase=Date.now();if(!S.fProg)S.fProg=sumar(r.hoy,1);
+    if(!callado||S.vista==='tablero'||S.vista==='arranque')pintar();else reloj();
+    if(S.vista==='programar'&&!S.prog)cargarProg();if(S.vista==='historial'&&!S.hist)cargarHist();
+  }catch(x){if(S.yo){if(!S.d)app.innerHTML=`<div class="login"><h1>No pude leer la malla</h1><p>${E(x.message)}</p><button class="p" data-a="recargar">Reintentar</button></div>`;else toast(x.message,1)}}
+}
+function vivo(x,f=S.d.fecha){
+  if(x.reg)return x.reg.estado;const m=minDe(f);
+  return m<x.ini?'pen':m>x.ini+S.d.cfg.limite?'ven':'due';
+}
+const tag=e=>`<span class="tag e-${EST[e][0]}">${EST[e][1]}</span>`;
+const turnos=()=>S.d.filas.filter(x=>x.ini!==null).sort((a,b)=>a.ini-b.ini||a.nombre.localeCompare(b.nombre));
+
+/* ---------- Marco ---------- */
+function pintar(){
+  const v=S.yo.lider?[['tablero','Tablero'],['arranque','Confirmar'],['programar','Programar'],['historial','Historial']]:[['arranque','Confirmar'],['programar','Programar']];
+  const foco=document.activeElement&&document.activeElement.id,y=scrollY;
+  app.innerHTML=`<header><div class="w"><span class="big brand">Quick · Inicio</span><nav>${v.map(([k,t])=>`<button data-a="ir" data-v="${k}" aria-current="${S.vista===k}">${t}</button>`).join('')}</nav><span class="big clock" id="clk"></span><span class="who" id="sync"></span><span class="who">${E(S.yo.nombre)} · <a href="#" data-a="salir">Salir</a></span></div></header><main class="w" id="v"></main>`;
+  $('#v').innerHTML={tablero,arranque,programar,historial}[S.vista]();reloj();estado();scrollTo(0,y);if(foco&&$('#'+foco))$('#'+foco).focus();
+}
+function reloj(){if($('#clk'))$('#clk').textContent=hm(ahora())}
+const barraDia=t=>`<div class="bar"><h2>${t} · ${lindo(S.d.fecha)}</h2><label>Ver otro día<input type="date" id="fd" value="${S.d.fecha}" max="${S.d.hoy}" data-c="dia"></label><button data-a="fresco">Releer malla</button></div>`;
+
+/* ---------- Tablero del lider ---------- */
+function tablero(){
+  const l=turnos(),k={ok:0,tar:0,no:0,ges:0,pen:0,due:0,ven:0};l.forEach(x=>k[EST[vivo(x)][0]]++);
+  const yaDeb=l.length-k.pen,conf=k.ok+k.tar+k.no,aten=l.filter(x=>['ven','EN GESTION','SIN CONFIRMAR'].includes(vivo(x))||vivo(x)==='NO LLEGO'&&x.reg.cubierto!=='SI');
+  const sinC=[...new Set(S.d.filas.filter(x=>!x.coord).map(x=>x.cliente+' ('+x.ciudad+')'))];
+  const nom=[...new Set([...S.d.coordinadores,...l.map(x=>x.coord||'Sin asignar')])].filter(n=>l.some(x=>(x.coord||'Sin asignar')===n));
+  const hs=l.map(x=>x.ini/60|0),a=Math.min(...hs),b=Math.max(...hs),H=[];for(let h=a;h<=b;h++)H.push(h);
+  const hoy=S.d.fecha===S.d.hoy,hA=ahora()/60|0;
+  const grid=l.length?`<div class="scroll"><div class="linea" style="grid-template-columns:150px repeat(${H.length},minmax(54px,1fr))"><div class="h"></div>${H.map(h=>`<div class="h ${hoy&&h===hA?'ya':''}">${hm(h*60)}</div>`).join('')}${nom.map(n=>{const m=l.filter(x=>(x.coord||'Sin asignar')===n);return `<div class="c">${E(n)}<small>${m.length} con turno</small></div>`+H.map(h=>`<div class="s ${hoy&&h===hA?'ya':''}">${m.filter(x=>(x.ini/60|0)===h).map(x=>{const e=EST[vivo(x)];return `<button class="sq e-${e[0]}" data-a="ver" data-k="${E(x.clave)}" title="${E(hm(x.ini)+' '+x.nombre+' · '+x.cliente+' · '+e[1])}" aria-label="${E(x.nombre+', '+e[1])}">${e[2]}</button>`}).join('')}</div>`).join('')}).join('')}</div></div><div class="ley">${['A TIEMPO','TARDE','NO LLEGO','EN GESTION','due','ven','pen'].map(e=>`<span><i class="sq e-${EST[e][0]}" style="font-style:normal">${EST[e][2]}</i>${EST[e][1]}</span>`).join('')}</div>`:'<p class="vacio">La malla no tiene personas con turno este día.</p>';
+  return barraDia('Arranque')+(sinC.length?`<div class="aviso"><b>Sin coordinador asignado:</b> ${E(sinC.slice(0,8).join(', '))}${sinC.length>8?' y '+(sinC.length-8)+' más':''}. Asígnalos en la hoja ASIGNACION.</div>`:'')+(S.d.raros.length?`<div class="aviso"><b>Horarios que no pude leer en la malla:</b> ${E(S.d.raros.join('; '))}</div>`:'')+
+  `<section class="kpi"><div><b>${conf} de ${yaDeb}</b><span>inicios confirmados de los que ya debían empezar (${l.length} en el día)</span></div><div><b style="color:var(--ok)">${k.ok}</b><span>a tiempo</span></div><div><b style="color:var(--tar)">${k.tar}</b><span>tarde</span></div><div><b style="color:var(--no)">${k.no}</b><span>no llegaron</span></div><div><b style="color:var(--ges)">${k.ges}</b><span>en gestión</span></div><div><b>${k.ven}</b><span>sin confirmar, vencidos</span></div></section>
+  <section class="panel"><h3>Línea de arranque por hora</h3>${grid}</section>
+  <section class="panel"><h3>Requieren atención</h3>${aten.length?aten.map(x=>fila(x,1)).join(''):'<p class="vacio">Nada pendiente en este momento.</p>'}</section>
+  <div class="dos"><section class="panel"><h3>Coordinadores</h3><div class="scroll"><table><thead><tr><th>Coordinador<th class="n">Ya debían<th class="n">En plazo<th class="n">Vencidos</thead>${nom.map(n=>{const m=l.filter(x=>(x.coord||'Sin asignar')===n&&vivo(x)!=='pen'),v=m.filter(x=>vivo(x)==='ven').length,t=m.filter(x=>x.reg&&x.reg.estado!=='SIN CONFIRMAR'&&x.reg.demora<=S.d.cfg.limite).length;return `<tr><td>${E(n)}<td class="n">${m.length}<td class="n">${t}<td class="n">${v?`<b style="color:var(--no)">${v}</b>`:0}`}).join('')}</table></div></section>
+  <section class="panel"><h3>Cobertura entre coordinadores</h3>${S.d.coberturas.filter(c=>c.titular!==c.cubre).map(c=>`<p style="margin:0 0 8px"><b>${E(c.cubre)}</b> cubre a ${E(c.titular)}</p>`).join('')||'<p class="vacio">Cada uno responde por sus clientes este día.</p>'}<button data-a="cob">Asignar cobertura</button></section></div>`;
+}
+
+/* ---------- Confirmar ---------- */
+function fila(x,l){
+  const e=vivo(x),r=x.reg,t=x.cel.replace(/\D/g,''),edit=S.yo.lider||S.d.fecha>=sumar(S.d.hoy,-1),m=minDe(S.d.fecha);
+  const det=r?[r.hora&&'Llegó '+r.hora+(r.tarde?' ('+r.tarde+' min tarde)':''),r.motivo,r.estado==='NO LLEGO'&&(r.cubierto==='SI'?'Cubre Backup: '+r.backup+(r.horaBackup?' '+r.horaBackup:''):'Sin cubrir'),r.obs,r.pend?'Guardando…':r.por&&'Confirmó '+r.por+' '+r.en.slice(11)].filter(Boolean).join(' · '):e==='ven'?`${m-x.ini} min sin confirmar`:'';
+  return `<div class="fila"><div class="hh">${hm(x.ini)}<small>${E(x.horario.split(' - ')[1]||'')}</small></div><div><b>${E(x.nombre)}</b> ${tag(e)}<p>${E([x.cliente,x.punto,x.ciudad].filter(Boolean).join(' · '))}${l?' · '+E(x.coord||'Sin coordinador'):''}</p><p>${E([x.veh,x.placa].filter(v=>v&&v!=='N/A').join(' '))}${t?` · <a href="tel:+57${t}">${E(x.cel)}</a> · <a target="_blank" rel="noopener" href="https://wa.me/57${t}">WhatsApp</a>`:''}${x.vol!==''?' · Volumen '+E(x.vol):''}${x.per!==''?' · Periferias '+E(x.per):''}${x.nota?' · '+E(x.nota):''}</p>${det?`<p style="color:var(--ink)">${E(det)}</p>`:''}</div><div class="acc">${!edit?'':(!r||r.estado==='EN GESTION'||r.estado==='SIN CONFIRMAR')?`${m>=x.ini-180?`<button class="p" data-a="punt" data-k="${E(x.clave)}">A tiempo</button>`:''}${m>x.ini?`<button data-a="llego" data-k="${E(x.clave)}">Llegó tarde</button>`:''}${m>=x.ini&&!r?`<button data-a="gest" data-k="${E(x.clave)}">Aún no llega</button>`:''}<button class="r" data-a="nolle" data-k="${E(x.clave)}">No llegó</button>`:`<button data-a="${r.estado==='NO LLEGO'?'nolle':'llego'}" data-k="${E(x.clave)}">Corregir</button>`}</div></div>`;
+}
+function arranque(){
+  let l=turnos();const nMio=S.d.filas.filter(x=>x.coord===S.yo.nombre).length;
+  if(!S.yo.lider&&!S.todos)l=l.filter(x=>x.coord===S.yo.nombre);
+  const q=S.q.toLowerCase();if(q)l=l.filter(x=>(x.nombre+x.cliente+x.ciudad+x.placa).toLowerCase().includes(q));
+  const g={ven:[],due:[],ges:[],prox:[],pen:[],ok:[]};
+  l.forEach(x=>{const e=vivo(x);(e==='ven'?g.ven:e==='due'?g.due:e==='EN GESTION'||e==='SIN CONFIRMAR'?g.ges:e==='pen'?(x.ini-minDe(S.d.fecha)<=60?g.prox:g.pen):g.ok).push(x)});
+  const desc=S.d.filas.filter(x=>x.ini===null&&(S.yo.lider||S.todos||x.coord===S.yo.nombre)).length;
+  const P=(k,t,c='')=>g[k].length?`<section class="panel grupo ${c}"><h3>${t} (${g[k].length})</h3>${g[k].map(x=>fila(x,S.yo.lider||S.todos)).join('')}</section>`:'';
+  return barraDia('Confirmar inicios')+(S.d.bloqueo?`<div class="alerta" role="alert"><h3>Tienes ${S.d.bloqueo} inicio${S.d.bloqueo>1?'s':''} sin confirmar fuera de plazo</h3><p>Hasta que respondas por cada persona, Programar queda bloqueado y tu líder recibe el aviso.</p></div>`:'')+
+  `<div class="bar"><label style="flex:1 1 240px">Buscar persona, cliente o placa<input id="bus" type="search" value="${E(S.q)}" data-i="q"></label>${S.yo.lider?'':`<button data-a="todos">${S.todos?'Ver solo mis clientes':'Ver todos los clientes'}</button>`}</div>`+
+  (l.length?P('ven','Vencidos: responde ya','ven')+P('due','Ya empezaron, por confirmar')+P('ges','En gestión: falta definir')+P('prox','Empiezan en la próxima hora')+P('pen','Más tarde')+P('ok','Confirmados'):`<p class="vacio">${q?'Nadie coincide con la búsqueda.':!nMio&&!S.yo.lider&&!S.todos?'No tienes clientes asignados con personal este día.':'No hay personas con turno este día.'}</p>`)+(desc?`<p class="vacio">${desc} persona(s) en descanso o sin turno.</p>`:'');
+}
+/* Guardado inmediato: la pantalla cambia al instante y la cola se envia por detras en lotes */
+function encolar(x,p){
+  const r=x.reg,m=minDe(S.d.fecha),h=p.hora?p.hora.split(':'):0;let t=0;if(h){t=h[0]*60+ +h[1];if(t<x.ini-720)t+=1440;t=Math.max(0,t-x.ini)}
+  const est=p.estado==='LLEGO'?(t>S.d.cfg.tarde?'TARDE':'A TIEMPO'):p.estado,pri=!r||r.estado==='SIN CONFIRMAR';
+  const reg={estado:est,hora:p.hora||'',tarde:est==='TARDE'?t:0,por:pri?S.yo.nombre:r.por,en:pri?S.d.hoy+' '+hm(ahora()):r.en,demora:pri?Math.max(0,m-x.ini):r.demora,motivo:p.motivo||'',backup:p.cubierto==='SI'?p.backup:'',horaBackup:p.horaBackup||'',cubierto:p.cubierto||'',obs:p.obs||'',pend:1};
+  S.cola.push({p:{fecha:S.d.fecha,clave:x.clave,...p},ant:(S.loc[x.clave]||{}).ant!==undefined?S.loc[x.clave].ant:r||null,nombre:x.nombre});
+  x.reg=reg;S.loc[x.clave]={reg,ant:S.cola[S.cola.length-1].ant,fin:0};alarma();pintar();enviar();
+}
+function enviar(){if(!S.ocupado&&S.cola.length)S.ocupado=vaciar().finally(()=>{S.ocupado=null;estado()});estado();return S.ocupado||Promise.resolve()}
+async function vaciar(){
+  while(S.cola.length&&S.yo){
+    const l=S.cola.slice(0,40);let res;
+    try{res=(await pedir('confirmarLote',{items:l.map(i=>i.p)})).res;S.red=false}
+    catch(e){
+      if(!S.yo)return;
+      if(e.red||/está guardando/.test(e.message)){S.red=!!e.red;estado();await new Promise(r=>setTimeout(r,4000));continue}
+      res=l.map(()=>({error:e.message}));
+    }
+    S.cola.splice(0,l.length);
+    l.forEach((i,n)=>{const k=i.p.clave,o=S.loc[k];if(S.cola.some(c=>c.p.clave===k)||!o)return;const x=S.d.filas.find(f=>f.clave===k);
+      if(res[n].error){delete S.loc[k];if(x){if(i.ant)x.reg=i.ant;else delete x.reg}toast('No se guardó '+i.nombre+': '+res[n].error,1)}
+      else{delete o.reg.pend;o.fin=Date.now()}});
+    if(S.vista==='arranque'||S.vista==='tablero')pintar();
+  }
+}
+function estado(){const e=$('#sync');if(!e)return;const n=S.cola.length;e.textContent=n?(S.red?`Sin conexión: ${n} por guardar`:`Guardando ${n}…`):'Todo guardado';e.style.color=n?(S.red?'#ff9d9d':'var(--y)'):''}
+addEventListener('beforeunload',e=>{if(S.cola.length)e.preventDefault()});
+const buscar=k=>S.d.filas.find(x=>x.clave===k);
+function dialogo(html,enviar){
+  dlg.innerHTML=`<form>${html}<p class="err" role="alert"></p><div class="pie"><button type="button" data-a="cerrar">Cancelar</button><button class="p">Guardar</button></div></form>`;dlg.showModal();
+  $('form',dlg).onsubmit=async e=>{e.preventDefault();const b=$('button.p',dlg),er=$('.err',dlg);b.disabled=true;b.textContent='Guardando…';er.textContent='';try{const m=await enviar();dlg.close();if(m)toast(m)}catch(x){er.textContent=x.message;b.disabled=false;b.textContent='Guardar'}};
+}
+const opc=(l,s)=>`<option value="">Elige</option>`+l.map(v=>`<option ${v===s?'selected':''}>${v}</option>`).join('');
+const val=i=>$('#'+i,dlg)?$('#'+i,dlg).value:'';
+const cab=x=>`<div><h3>${E(x.nombre)}</h3><p style="margin:4px 0 0">${E(x.cliente)} · turno ${E(x.horario)}</p></div>`;
+function guardarConf(x,p){
+  if(p.estado==='LLEGO'){const h=p.hora.split(':');if(h.length<2)throw new Error('Escribe la hora real de llegada.');let m=h[0]*60+ +h[1];if(m<x.ini-720)m+=1440;
+    if(m>minDe(S.d.fecha))throw new Error('La hora de llegada no puede ser futura.');if(m<x.ini-180)throw new Error('Es más de 3 horas antes del turno. Revísala.');if(m-x.ini>S.d.cfg.tarde&&!p.motivo)throw new Error('Llegó '+(m-x.ini)+' min tarde: elige el motivo.')}
+  if(p.estado==='NO LLEGO'){if(!p.motivo)throw new Error('Elige el motivo.');if(p.cubierto==='SI'&&!p.backup.trim())throw new Error('Escribe quién cubre como Backup.')}
+  if(p.estado==='EN GESTION'&&!p.obs.trim())throw new Error('Escribe qué te respondió o qué estás haciendo.');
+  encolar(x,p);return ''}
+const puntual=x=>encolar(x,{estado:'LLEGO',hora:hm(Math.min(x.ini,minDe(S.d.fecha))),motivo:'',obs:''});
+function dLlego(x){
+  const r=x.reg||{},h=r.hora||(minDe(S.d.fecha)-x.ini<=60?hm(minDe(S.d.fecha)):'');
+  dialogo(cab(x)+`<label>Hora real de llegada<input type="time" id="h" value="${h}" required></label><label id="lm">Motivo del retraso<select id="m">${opc(MOT_TARDE,r.motivo)}</select></label><label>Nota (opcional)<input id="o" maxlength="300" value="${E(r.obs)}"></label>`,()=>guardarConf(x,{estado:'LLEGO',hora:val('h'),motivo:$('#lm',dlg).hidden?'':val('m'),obs:val('o')}));
+  const u=()=>{const a=val('h').split(':');let m=a[0]*60+ +a[1];if(m<x.ini-720)m+=1440;$('#lm',dlg).hidden=!(m-x.ini>S.d.cfg.tarde)};$('#h',dlg).oninput=u;u();
+}
+function dNo(x){
+  const r=x.reg&&x.reg.estado==='NO LLEGO'?x.reg:{};
+  dialogo(cab(x)+`<label>¿Por qué no llegó?<select id="m">${opc(MOT_NO,r.motivo)}</select></label><label>¿El servicio queda cubierto?<select id="c"><option value="NO">No, queda sin cubrir</option><option value="SI" ${r.cubierto==='SI'?'selected':''}>Sí, con Backup</option></select></label><div id="bk" style="display:grid;gap:14px"><label>Backup que cubre<input id="b" list="lp" value="${E(r.backup)}" autocomplete="off"><datalist id="lp">${[...new Set(S.d.filas.map(f=>f.nombre))].map(n=>`<option value="${E(n)}">`).join('')}</datalist></label><label>Hora en que inicia el Backup<input type="time" id="hb" value="${E(r.horaBackup)}"></label></div><label>Nota (opcional)<input id="o" maxlength="300" value="${E(r.obs)}"></label>`,()=>guardarConf(x,{estado:'NO LLEGO',motivo:val('m'),cubierto:val('c'),backup:val('b'),horaBackup:val('hb'),obs:val('o')}));
+  const u=()=>$('#bk',dlg).hidden=val('c')!=='SI';$('#c',dlg).onchange=u;u();
+}
+function dGest(x){dialogo(cab(x)+`<label>¿Qué te respondió o qué estás haciendo?<textarea id="o" rows="3" maxlength="300"></textarea></label><p style="margin:0">Tu líder recibe el aviso. Después debes cerrar el caso con Llegó o No llegó.</p>`,()=>guardarConf(x,{estado:'EN GESTION',obs:val('o')}))}
+function dVer(x){dialogo(`<div>${fila(x,1)}</div>`,async()=>'');dlg.querySelectorAll('[data-a]').forEach(b=>b.type='button');$('.pie',dlg).innerHTML='<button type="button" data-a="cerrar">Cerrar</button>'}
+function dCob(){const o=S.d.coordinadores.map(n=>`<option>${E(n)}</option>`).join('');dialogo(`<h3>Cobertura entre coordinadores</h3><label>Fecha<input type="date" id="f" value="${S.d.hoy}" min="${S.d.hoy}"></label><label>Los clientes de<select id="a">${o}</select></label><label>los atiende<select id="b">${o}</select></label><p style="margin:0">Para quitar una cobertura, elige el mismo nombre en los dos campos.</p>`,async()=>{await pedir('cobertura',{fecha:val('f'),titular:val('a'),cubre:val('b')});await cargar();return 'Cobertura guardada'})}
+
+/* ---------- Programar ---------- */
+async function cargarProg(){
+  const f=S.fProg;await enviar();try{const [d,k]=await Promise.all([pedir('datos',{fecha:f}),pedir('catalogo',{fecha:f}).catch(()=>null)]);if(f!==S.fProg)return;S.prog=d;S.cat=k;S.d.bloqueo=d.bloqueo}catch(x){S.prog={error:x.message}}
+  if(S.vista==='programar')pintar();
+}
+const mias=()=>S.prog.filas.filter(x=>S.yo.lider||x.coord===S.yo.nombre).sort((a,b)=>a.cliente.localeCompare(b.cliente)||a.ciudad.localeCompare(b.ciudad)||a.nombre.localeCompare(b.nombre));
+function programar(){
+  const t=`<div class="bar"><h2>Programar · ${S.fProg?lindo(S.fProg):''}</h2><label>Día a programar<input type="date" id="fp" value="${S.fProg}" min="${S.d.hoy}" data-c="fprog"></label></div>`;
+  if(S.d.bloqueo)return t+`<div class="alerta" role="alert"><h3>Programar está bloqueado</h3><p>Tienes ${S.d.bloqueo} inicio(s) sin confirmar fuera de plazo. Responde por cada uno y se habilita.</p><p style="margin-top:12px"><button class="p" data-a="ir" data-v="arranque" style="color:#111">Ir a confirmar</button></p></div>`;
+  const p=S.prog;if(!p)return t+'<p class="vacio">Leyendo la malla…</p>';if(p.error)return t+`<div class="aviso">${E(p.error)}</div>`;
+  const l=mias(),con=l.filter(x=>x.ini!==null),w=p.cfg.escribe,n=f=>con.reduce((s,x)=>s+(+x[f]||0),0),rev=p.revisiones,mio=rev.find(r=>r.coord===S.yo.nombre);
+  let ant='';
+  const cuerpo=l.map(x=>{const g=x.cliente+' · '+x.ciudad,cb=g!==ant?`<tr><th colspan="6" style="padding-top:18px;display:table-cell"><h3 style="color:var(--ink)">${E(g)}</h3></th></tr>`:'';ant=g;
+    return cb+`<tr data-k="${E(x.clave)}"><td data-l="Persona"><b style="font-weight:600">${E(x.nombre)}</b><br><span style="color:var(--sub);font-size:14px">${E(x.punto)}${S.yo.lider?' · '+E(x.coord||'Sin coordinador'):''}</span><td data-l="Horario"><input class="hor" data-f="horario" list="hl" value="${E(x.horario)}" ${w?'':'disabled'} aria-label="Horario"><td data-l="Volumen"><input class="num" data-f="vol" inputmode="numeric" value="${E(x.vol)}" aria-label="Volumen"><td data-l="Periferias"><input class="num" data-f="per" inputmode="numeric" value="${E(x.per)}" aria-label="Periferias"><td data-l="Observación" class="anc"><input class="not" data-f="nota" value="${E(x.nota)}" maxlength="300" aria-label="Observación"><td class="anc">${w?`<button data-a="camb" data-k="${E(x.clave)}">Cambiar persona</button>`:''}`}).join('');
+  return t+(w?'':'<div class="aviso">La malla está en solo lectura: aquí registras volumen, periferias y observaciones; el personal y los horarios se cambian en la malla.</div>')+
+  `<section class="kpi k4"><div><b>${con.length}</b><span>personas con turno, ${l.length-con.length} sin turno</span></div><div><b id="kv">${n('vol')}</b><span>volumen</span></div><div><b id="kp">${n('per')}</b><span>periferias</span></div><div><b id="ks">${con.filter(x=>x.vol==='').length}</b><span>sin volumen</span></div></section>
+  <div class="bar">${w?'<button data-a="copiar">Copiar de otro día</button><button data-a="agr">Agregar persona</button>':''}<span style="flex:1"></span>${S.yo.lider?'':`<button class="k" data-a="cerrarp">${mio?'Volver a cerrar programación':'Cerrar programación del día'}</button>`}</div>
+  ${S.yo.lider?`<p>${p.coordinadores.map(c=>{const r=rev.find(z=>z.coord===c);return `<b>${E(c)}</b>: ${r?'cerrada '+E(r.en.slice(5)):'sin cerrar'}`}).join(' · ')}. Hora límite: ${E(p.cfg.corte)}.</p>`:mio?`<p>Cerrada ${E(mio.en)}. Si haces cambios, vuelve a cerrarla.</p>`:`<p>Debes cerrarla antes de las ${E(p.cfg.corte)} del día anterior.</p>`}
+  <section class="panel">${l.length?`<datalist id="hl">${[...new Set([...l.map(x=>x.horario),'DESCANSO'])].map(h=>`<option value="${E(h)}">`).join('')}</datalist><table class="prog"><thead><tr><th>Persona<th>Horario<th>Volumen<th>Periferias<th>Observación<th></thead><tbody>${cuerpo}</table>`:'<p class="vacio">La malla aún no tiene personal para este día. Usa Copiar de otro día y ajusta lo que cambie.</p>'}</section>`;
+}
+async function autoguardar(i){
+  const tr=i.closest('tr'),x=S.prog.filas.find(f=>f.clave===tr.dataset.k),v=f=>$(`[data-f=${f}]`,tr).value.trim(),p={fecha:S.fProg,clave:x.clave,vol:v('vol'),per:v('per'),nota:v('nota')},ch=v('horario')!==x.horario;
+  if(ch)p.horario=v('horario');i.style.borderColor='#7a6400';
+  try{await pedir('guardarProg',p);Object.assign(x,{vol:p.vol,per:p.per,nota:p.nota});{const c=mias().filter(q=>q.ini!==null),t=f=>c.reduce((s,q)=>s+(+q[f]||0),0);$('#kv').textContent=t('vol');$('#kp').textContent=t('per');$('#ks').textContent=c.filter(q=>q.vol==='').length}i.style.borderColor='var(--ok)';toast('Guardado');if(ch)cargarProg()}catch(e){i.style.borderColor='var(--no)';toast(e.message,1)}
+}
+const persona=()=>`<label>Persona<input id="pe" list="pl" autocomplete="off" placeholder="Escribe para buscar"><datalist id="pl">${S.cat.personas.map(p=>`<option value="${E(p.nombre)}">`).join('')}</datalist></label>`;
+const idPer=()=>{const p=S.cat.personas.find(p=>p.nombre===val('pe'));if(!p)throw new Error('Elige una persona de la lista.');return p.id};
+function dCamb(x){dialogo(`<div><h3>Cambiar persona</h3><p style="margin:4px 0 0">${E(x.cliente)} · ${E(x.horario)}<br>Sale: ${E(x.nombre)}</p></div>`+persona(),async()=>{await pedir('reemplazar',{fecha:S.fProg,clave:x.clave,persona:idPer()});await cargarProg();return 'Persona cambiada en la malla'})}
+function dAgr(){const l=S.cat.puestos.filter(p=>S.yo.lider||p.coord===S.yo.nombre);dialogo(`<h3>Agregar persona</h3><label>Cliente y punto<select id="pu"><option value="">Elige</option>${l.map(p=>`<option value="${E(p.id)}">${E([p.cliente,p.ciudad,p.punto].join(' · '))}</option>`).join('')}</select></label>`+persona()+`<div class="dos" style="margin:0;grid-template-columns:1fr 1fr"><label>Entrada<input type="time" id="h1" value="08:00"></label><label>Salida<input type="time" id="h2" value="17:00"></label></div>`,async()=>{await pedir('agregar',{fecha:S.fProg,puesto:val('pu'),persona:idPer(),horario:val('h1')+' - '+val('h2')});await cargarProg();return 'Agregada en la malla'})}
+function dCop(){dialogo(`<div><h3>Copiar de otro día</h3><p style="margin:4px 0 0">Trae personas y horarios a ${lindo(S.fProg)}. Quien ya esté programado no se duplica. Volúmenes y periferias se llenan de nuevo.</p></div><label>Día de origen<input type="date" id="de" value="${sumar(S.fProg,-1)}"></label>`,async()=>{const r=await pedir('copiarDia',{fecha:S.fProg,desde:val('de')});await cargarProg();return r.copiadas?r.copiadas+' personas copiadas a la malla':'No había personas nuevas para copiar'})}
+
+/* ---------- Historial ---------- */
+async function cargarHist(){try{S.hist=await pedir('historial',{dias:S.dias})}catch(x){S.hist={error:x.message}}if(S.vista==='historial')pintar()}
+function historial(){
+  const t=`<div class="bar"><h2>Historial de cumplimiento</h2><label>Periodo<select id="hd" data-c="dias">${[7,15,31,62].map(n=>`<option value="${n}" ${n===S.dias?'selected':''}>Últimos ${n} días</option>`).join('')}</select></label></div>`,h=S.hist;
+  if(!h)return t+'<p class="vacio">Calculando…</p>';if(h.error)return t+`<div class="aviso">${E(h.error)}</div>`;if(!h.dias.length)return t+'<p class="vacio">Todavía no hay registros en este periodo.</p>';
+  const s=k=>h.dias.reduce((a,d)=>a+d[k],0),tot=s('atiempo')+s('tarde')+s('no')+s('sin'),pc=(a,b)=>b?Math.round(a/b*100)+'%':'-';
+  const T=(ti,cab,fil,v)=>`<section class="panel"><h3>${ti}</h3>${fil.length?`<div class="scroll"><table><thead><tr>${cab.map((c,i)=>`<th class="${i&&c[0]!=='_'?'n':''}">${c.replace('_','')}`).join('')}</thead>${fil.map(r=>`<tr>${r.map((c,i)=>`<td class="${i&&cab[i][0]!=='_'?'n':''}">${E(c)}`).join('')}`).join('')}</table></div>`:`<p class="vacio">${v}</p>`}</section>`;
+  return t+`<section class="kpi k5"><div><b>${pc(s('atiempo'),tot)}</b><span>de los inicios llegó a tiempo (${s('atiempo')} de ${tot})</span></div><div><b style="color:var(--tar)">${s('tarde')}</b><span>tarde</span></div><div><b style="color:var(--no)">${s('no')}</b><span>no llegaron</span></div><div><b>${s('sin')}</b><span>sin confirmar</span></div><div><b style="color:var(--no)">${h.sinCubrir.length}</b><span>servicios sin cubrir</span></div></section>
+  <section class="panel"><h3>Por día</h3>${h.dias.map(d=>{const n=d.atiempo+d.tarde+d.no+d.sin;return `<div class="dia"><span>${lindo(d.fecha,1)}</span><div class="pb" title="${d.atiempo} a tiempo, ${d.tarde} tarde, ${d.no} no llegaron, ${d.sin} sin confirmar">${[['atiempo','ok'],['tarde','tar'],['no','no'],['sin','k']].map(([k,c])=>`<i style="width:${d[k]/n*100}%;background:var(--${c})"></i>`).join('')}</div><span class="n">${pc(d.atiempo,n)}</span></div>`}).join('')}<div class="ley"><span><i class="sq e-ok"></i>A tiempo</span><span><i class="sq e-tar"></i>Tarde</span><span><i class="sq e-no"></i>No llegó</span><span><i class="sq e-ven"></i>Sin confirmar</span></div></section>
+  <div class="dos">${T('Coordinadores',['Coordinador','Inicios','En plazo','Demora prom.','Sin confirmar'],h.coordinadores.map(c=>[c.nombre,c.total,pc(c.bien,c.total),c.resp?Math.round(c.demora/c.resp)+' min':'-',c.sin]),'')}${T('Personas reincidentes',['Persona','_Cliente','Tarde','Min','No llegó'],h.personas.map(p=>[p.nombre,p.cliente,p.tarde,p.min,p.no]),'Nadie llegó tarde ni faltó.')}</div>
+  <div class="dos">${T('Clientes con menor puntualidad',['Cliente','Inicios','A tiempo','No llegó'],h.clientes.map(c=>[c.nombre,c.total,pc(c.atiempo,c.total),c.no]),'')}${T('Servicios sin cubrir (para nota crédito)',['Fecha','_Cliente','_Persona','_Motivo'],h.sinCubrir.map(x=>[x.fecha.slice(5),x.cliente+' · '+x.ciudad,x.nombre,x.motivo]),'Todos los servicios quedaron cubiertos.')}</div>`;
+}
+
+/* ---------- Eventos ---------- */
+document.addEventListener('click',async e=>{
+  const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a,k=b.dataset.k;if(b.tagName==='A')e.preventDefault();
+  const abrir=f=>{if(dlg.open)dlg.close();f(buscar(k))};
+  if(a==='ir'){S.vista=b.dataset.v;S.prog=S.hist=null;S.fDia='';pintar();cargar()}
+  else if(a==='salir'){if(S.cola.length)return toast('Espera un momento: faltan '+S.cola.length+' por guardar.',1);salir()}else if(a==='recargar')cargar();else if(a==='fresco'){b.disabled=true;b.textContent='Leyendo…';cargar(false,true)}else if(a==='cerrar')dlg.close();
+  else if(a==='punt')abrir(puntual);else if(a==='llego')abrir(dLlego);else if(a==='nolle')abrir(dNo);else if(a==='gest')abrir(dGest);else if(a==='ver')dVer(buscar(k));
+  else if(a==='todos'){S.todos=!S.todos;pintar()}else if(a==='cob')dCob();
+  else if(a==='camb'||a==='agr'){if(!S.cat)return toast('No pude leer la lista de personal. Recarga la página.',1);a==='agr'?dAgr():dCamb(S.prog.filas.find(x=>x.clave===k))}
+  else if(a==='copiar')dCop();
+  else if(a==='cerrarp'){b.disabled=true;try{await pedir('revisar',{fecha:S.fProg});toast('Programación cerrada');cargarProg()}catch(x){toast(x.message,1);b.disabled=false}}
+});
+document.addEventListener('change',e=>{const i=e.target;
+  if(i.dataset.f)autoguardar(i);
+  else if(i.dataset.c==='dia'&&i.value){S.fDia=i.value===S.d.hoy?'':i.value;cargar()}
+  else if(i.dataset.c==='fprog'&&i.value){S.fProg=i.value;S.prog=null;pintar();cargarProg()}
+  else if(i.dataset.c==='dias'){S.dias=+i.value;S.hist=null;pintar();cargarHist()}});
+document.addEventListener('input',e=>{if(e.target.dataset.i==='q'){S.q=e.target.value;const p=e.target.selectionStart;pintar();const b=$('#bus');b.focus();try{b.setSelectionRange(p,p)}catch(x){}}});
+
+/* Alarma del coordinador: sonido y titulo cuando aparece un vencido nuevo */
+let ac;document.addEventListener('pointerdown',()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)()}catch(e){}});
+function alarma(){
+  if(!S.d||!S.yo||S.d.fecha!==S.d.hoy)return;const n=turnos().filter(x=>vivo(x)==='ven'&&(S.yo.lider||x.coord===S.yo.nombre)).length;
+  document.title=(n?'('+n+') Sin confirmar · ':'')+'Control de inicio';if(!S.yo.lider)S.d.bloqueo=n;
+  if(n>S.antes&&ac)[0,.25,.5].forEach(t=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(ac.currentTime+t);o.stop(ac.currentTime+t+.15)});S.antes=n;
+}
+let vuelta=0;setInterval(()=>{if(!S.d||!S.yo)return;reloj();alarma();if(++vuelta%6===0&&!document.hidden&&!dlg.open&&!S.cola.length)cargar(true)},10000);
+S.yo?(S.vista=S.yo.lider?'tablero':'arranque',cargar()):inicio();
+}
+</script>
+</body>
+</html>
